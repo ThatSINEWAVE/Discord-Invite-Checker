@@ -1,49 +1,13 @@
+import elementsCreate from "./modules/server-elements.js";
 function getInviteInfo() {
   var inviteLink = document.getElementById("inviteInput").value.trim();
-  var inviteCode = inviteLink.split('/').pop();
+  var inviteCode = inviteLink.split("/").pop();
 
   fetch(`https://discord.com/api/v9/invites/${inviteCode}`)
-    .then(response => response.json())
-    .then(data => {
+    .then((response) => response.json())
+    .then((data) => {
       var inviteInfoDiv = document.getElementById("inviteInfo");
-      inviteInfoDiv.innerHTML = '';
-
-      // Server Icon
-      var serverIcon = document.createElement("img");
-      serverIcon.src = `https://cdn.discordapp.com/icons/${data.guild.id}/${data.guild.icon}.png`;
-      serverIcon.classList.add("server-icon");
-      inviteInfoDiv.appendChild(serverIcon);
-
-      // Server Banner
-      if (data.guild.banner) {
-        var serverBanner = document.createElement("img");
-        serverBanner.src = `https://cdn.discordapp.com/banners/${data.guild.id}/${data.guild.banner}.png`;
-        serverBanner.classList.add("server-banner");
-        inviteInfoDiv.appendChild(serverBanner);
-      }
-
-      // Server Splash
-      if (data.guild.splash) {
-        var serverSplash = document.createElement("img");
-        serverSplash.src = `https://cdn.discordapp.com/splashes/${data.guild.id}/${data.guild.splash}.png`;
-        serverSplash.classList.add("server-splash");
-        inviteInfoDiv.appendChild(serverSplash);
-      }
-
-      // Server Info
-      var serverInfo = document.createElement("div");
-      serverInfo.classList.add("server-info");
-
-      var serverName = document.createElement("h2");
-      serverName.innerText = data.guild.name;
-      serverInfo.appendChild(serverName);
-
-      var serverDescription = document.createElement("p");
-      serverDescription.innerText = data.guild.description;
-      serverInfo.appendChild(serverDescription);
-
-      inviteInfoDiv.appendChild(serverInfo);
-
+      elementsCreate(data, inviteInfoDiv);
       // Other Info
       var otherInfoContainer = document.createElement("div");
       otherInfoContainer.classList.add("other-info-container");
@@ -126,7 +90,7 @@ function getInviteInfo() {
       var copyBtn = document.createElement("button");
       copyBtn.innerText = "Copy full JSON";
       copyBtn.classList.add("copy-btn");
-      copyBtn.onclick = function() {
+      copyBtn.onclick = function () {
         var textarea = document.createElement("textarea");
         textarea.value = JSON.stringify(data, null, 2);
         document.body.appendChild(textarea);
@@ -139,8 +103,14 @@ function getInviteInfo() {
       // Append the copy button
       inviteInfoDiv.appendChild(copyBtn);
     })
-    .catch(error => {
-      console.error('Error:', error);
-      document.getElementById("inviteInfo").innerText = "Error retrieving invite info. Please check the invite link and try again.";
+    .catch((error) => {
+      console.error("Error:", error);
+      document.getElementById("inviteInfo").innerText =
+        "Error retrieving invite info. Please check the invite link and try again.";
     });
 }
+
+const GET_BUTTON = document.getElementById("get-button");
+GET_BUTTON.addEventListener("click", () => {
+  getInviteInfo();
+});
